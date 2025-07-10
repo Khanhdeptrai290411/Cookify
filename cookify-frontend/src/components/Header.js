@@ -66,6 +66,14 @@ const Header = ({ onNavigate, currentPage }) => {
                   Cá nhân
                 </button>
               </li>
+              <li>
+                <button 
+                  onClick={() => handleNavigation('api-test')}
+                  className={`nav-link ${currentPage === 'api-test' ? 'active' : ''}`}
+                >
+                  API Test
+                </button>
+              </li>
             </ul>
           </nav>
 
@@ -128,6 +136,14 @@ const Header = ({ onNavigate, currentPage }) => {
                 className={`nav-mobile-link ${currentPage === 'profile' ? 'active' : ''}`}
               >
                 Cá nhân
+              </button>
+            </li>
+            <li>
+              <button 
+                onClick={() => handleNavigation('api-test')}
+                className={`nav-mobile-link ${currentPage === 'api-test' ? 'active' : ''}`}
+              >
+                API Test
               </button>
             </li>
             <li className="nav-mobile-auth">

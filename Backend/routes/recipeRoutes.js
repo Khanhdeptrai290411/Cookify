@@ -39,6 +39,13 @@ router.get('/cuisines', recipeController.getCuisines);
 router.get('/diets', recipeController.getDiets);
 
 /**
+ * @route   GET /api/recipes/test-api-key
+ * @desc    Test Spoonacular API key
+ * @access  Public
+ */
+router.get('/test-api-key', recipeController.testApiKey);
+
+/**
  * @route   GET /api/recipes/:recipeId
  * @desc    Lấy thông tin chi tiết công thức
  * @access  Public

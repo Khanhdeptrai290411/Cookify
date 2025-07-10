@@ -81,6 +81,11 @@ class ApiService {
   async healthCheck() {
     return this.request('/health');
   }
+
+  // Test Spoonacular API key
+  async testApiKey() {
+    return this.request('/recipes/test-api-key');
+  }
 }
 
 export default new ApiService(); 

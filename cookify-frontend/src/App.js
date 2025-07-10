@@ -4,6 +4,7 @@ import Footer from './components/Footer';
 import Home from './pages/Home';
 import Recipes from './pages/Recipes';
 import RecipeDetail from './pages/RecipeDetail';
+import ApiTest from './pages/ApiTest';
 import './App.css';
 
 function App() {
@@ -27,6 +28,8 @@ function App() {
         return <Recipes onRecipeClick={handleRecipeClick} />;
       case 'recipe-detail':
         return <RecipeDetail recipeId={selectedRecipeId} onNavigate={handleNavigation} />;
+      case 'api-test':
+        return <ApiTest />;
       case 'home':
       default:
         return <Home onNavigate={handleNavigation} />;

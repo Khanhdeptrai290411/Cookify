@@ -239,6 +239,33 @@ class RecipeController {
       version: '1.0.0'
     });
   }
+
+  /**
+   * Test Spoonacular API key
+   * @param {Object} req - Express request object
+   * @param {Object} res - Express response object
+   */
+  async testApiKey(req, res) {
+    try {
+      // Try a simple search to test the API key
+      const testQuery = 'chicken';
+      const results = await spoonacularService.searchRecipes(testQuery, { number: 1 });
+      
+      res.json({
+        success: true,
+        message: 'Spoonacular API key is working',
+        testResults: results.length,
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error('API key test failed:', error.message);
+      res.status(500).json({
+        success: false,
+        message: error.message,
+        timestamp: new Date().toISOString()
+      });
+    }
+  }
 }
 
 module.exports = new RecipeController(); 

@@ -43,7 +43,25 @@ class SpoonacularService {
       return enrichedRecipes;
     } catch (error) {
       console.error('Error searching recipes by ingredients:', error.message);
-      throw new Error('Không thể tìm kiếm công thức. Vui lòng thử lại sau.');
+      
+      // Handle specific error cases
+      if (error.response) {
+        const { status, data } = error.response;
+        
+        if (status === 402) {
+          throw new Error('API quota exceeded. Please check your Spoonacular API key or upgrade your plan.');
+        } else if (status === 401) {
+          throw new Error('Invalid API key. Please check your Spoonacular API key.');
+        } else if (status === 429) {
+          throw new Error('Too many requests. Please try again later.');
+        } else if (status >= 500) {
+          throw new Error('Spoonacular service is temporarily unavailable. Please try again later.');
+        } else {
+          throw new Error(`API Error (${status}): ${data?.message || 'Unknown error'}`);
+        }
+      }
+      
+      throw new Error('Network error. Please check your internet connection and try again.');
     }
   }
 
@@ -73,7 +91,27 @@ class SpoonacularService {
       return this.formatRecipeDetails(response.data);
     } catch (error) {
       console.error('Error getting recipe details:', error.message);
-      throw new Error('Không thể lấy thông tin công thức. Vui lòng thử lại sau.');
+      
+      // Handle specific error cases
+      if (error.response) {
+        const { status, data } = error.response;
+        
+        if (status === 402) {
+          throw new Error('API quota exceeded. Please check your Spoonacular API key or upgrade your plan.');
+        } else if (status === 401) {
+          throw new Error('Invalid API key. Please check your Spoonacular API key.');
+        } else if (status === 404) {
+          throw new Error('Recipe not found.');
+        } else if (status === 429) {
+          throw new Error('Too many requests. Please try again later.');
+        } else if (status >= 500) {
+          throw new Error('Spoonacular service is temporarily unavailable. Please try again later.');
+        } else {
+          throw new Error(`API Error (${status}): ${data?.message || 'Unknown error'}`);
+        }
+      }
+      
+      throw new Error('Network error. Please check your internet connection and try again.');
     }
   }
 
@@ -125,7 +163,25 @@ class SpoonacularService {
       return response.data.results.map(recipe => this.formatRecipe(recipe));
     } catch (error) {
       console.error('Error searching recipes:', error.message);
-      throw new Error('Không thể tìm kiếm công thức. Vui lòng thử lại sau.');
+      
+      // Handle specific error cases
+      if (error.response) {
+        const { status, data } = error.response;
+        
+        if (status === 402) {
+          throw new Error('API quota exceeded. Please check your Spoonacular API key or upgrade your plan.');
+        } else if (status === 401) {
+          throw new Error('Invalid API key. Please check your Spoonacular API key.');
+        } else if (status === 429) {
+          throw new Error('Too many requests. Please try again later.');
+        } else if (status >= 500) {
+          throw new Error('Spoonacular service is temporarily unavailable. Please try again later.');
+        } else {
+          throw new Error(`API Error (${status}): ${data?.message || 'Unknown error'}`);
+        }
+      }
+      
+      throw new Error('Network error. Please check your internet connection and try again.');
     }
   }
 
