@@ -12,32 +12,32 @@ const Footer = () => {
               <h3 className="logo-text">Cookify</h3>
             </div>
             <p className="footer-description">
-              Nền tảng hỗ trợ gợi ý món ăn từ nguyên liệu sẵn có, giúp bạn nấu ăn ngon và tiết kiệm thời gian.
+            The platform supports suggesting dishes from available ingredients, helping you cook well and save time.
             </p>
           </div>
 
           <div className="footer-section">
-            <h4 className="footer-title">Liên kết nhanh</h4>
+            <h4 className="footer-title">Fast link</h4>
             <ul className="footer-links">
-              <li><a href="#home">Trang chủ</a></li>
-              <li><a href="#recipes">Công thức</a></li>
+              <li><a href="#home">Home</a></li>
+              <li><a href="#recipes">Recipe</a></li>
               <li><a href="#blog">Blog</a></li>
-              <li><a href="#about">Về chúng tôi</a></li>
+              <li><a href="#about">About us</a></li>
             </ul>
           </div>
 
           <div className="footer-section">
-            <h4 className="footer-title">Hỗ trợ</h4>
+            <h4 className="footer-title">Support</h4>
             <ul className="footer-links">
-              <li><a href="#help">Hướng dẫn sử dụng</a></li>
-              <li><a href="#faq">Câu hỏi thường gặp</a></li>
-              <li><a href="#contact">Liên hệ</a></li>
-              <li><a href="#feedback">Góp ý</a></li>
+              <li><a href="#help">Instructions for use</a></li>
+              <li><a href="#faq">Frequently asked questions</a></li>
+              <li><a href="#contact">Contact</a></li>
+              <li><a href="#feedback">Comment</a></li>
             </ul>
           </div>
 
           <div className="footer-section">
-            <h4 className="footer-title">Theo dõi chúng tôi</h4>
+            <h4 className="footer-title">Follow us</h4>
             <div className="social-links">
               <a href="#facebook" className="social-link" aria-label="Facebook">
                 📘
@@ -58,11 +58,11 @@ const Footer = () => {
         <div className="footer-bottom">
           <div className="footer-bottom-content">
             <p className="copyright">
-              © 2024 Cookify. Tất cả quyền được bảo lưu.
+              © 2024 Cookify. All rights are reserved.
             </p>
             <div className="footer-bottom-links">
-              <a href="#privacy">Chính sách bảo mật</a>
-              <a href="#terms">Điều khoản sử dụng</a>
+              <a href="#privacy">Privacy policy</a>
+              <a href="#terms">Terms of use</a>
             </div>
           </div>
         </div>

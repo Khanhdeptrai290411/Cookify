@@ -31,7 +31,7 @@ const Header = ({ onNavigate, currentPage }) => {
                   onClick={() => handleNavigation('home')}
                   className={`nav-link ${currentPage === 'home' ? 'active' : ''}`}
                 >
-                  Trang chủ
+                  Home
                 </button>
               </li>
               <li>
@@ -39,7 +39,7 @@ const Header = ({ onNavigate, currentPage }) => {
                   onClick={() => handleNavigation('recipes')}
                   className={`nav-link ${currentPage === 'recipes' ? 'active' : ''}`}
                 >
-                  Công thức
+                  Recipes
                 </button>
               </li>
               <li>
@@ -55,7 +55,7 @@ const Header = ({ onNavigate, currentPage }) => {
                   onClick={() => handleNavigation('favorites')}
                   className={`nav-link ${currentPage === 'favorites' ? 'active' : ''}`}
                 >
-                  Yêu thích
+                  Favorites
                 </button>
               </li>
               <li>
@@ -63,7 +63,7 @@ const Header = ({ onNavigate, currentPage }) => {
                   onClick={() => handleNavigation('profile')}
                   className={`nav-link ${currentPage === 'profile' ? 'active' : ''}`}
                 >
-                  Cá nhân
+                  Profile
                 </button>
               </li>
               <li>
@@ -79,8 +79,8 @@ const Header = ({ onNavigate, currentPage }) => {
 
           {/* Auth Buttons */}
           <div className="auth-buttons">
-            <button className="btn btn-secondary">Đăng nhập</button>
-            <button className="btn btn-primary">Đăng ký</button>
+            <button className="btn btn-secondary">Login</button>
+            <button className="btn btn-primary">Sign up</button>
           </div>
 
           {/* Mobile Menu Button */}
@@ -103,7 +103,7 @@ const Header = ({ onNavigate, currentPage }) => {
                 onClick={() => handleNavigation('home')}
                 className={`nav-mobile-link ${currentPage === 'home' ? 'active' : ''}`}
               >
-                Trang chủ
+                Home
               </button>
             </li>
             <li>
@@ -111,7 +111,7 @@ const Header = ({ onNavigate, currentPage }) => {
                 onClick={() => handleNavigation('recipes')}
                 className={`nav-mobile-link ${currentPage === 'recipes' ? 'active' : ''}`}
               >
-                Công thức
+                Recipes
               </button>
             </li>
             <li>
@@ -127,7 +127,7 @@ const Header = ({ onNavigate, currentPage }) => {
                 onClick={() => handleNavigation('favorites')}
                 className={`nav-mobile-link ${currentPage === 'favorites' ? 'active' : ''}`}
               >
-                Yêu thích
+                Favorites
               </button>
             </li>
             <li>
@@ -135,7 +135,7 @@ const Header = ({ onNavigate, currentPage }) => {
                 onClick={() => handleNavigation('profile')}
                 className={`nav-mobile-link ${currentPage === 'profile' ? 'active' : ''}`}
               >
-                Cá nhân
+                Profile
               </button>
             </li>
             <li>
@@ -147,8 +147,8 @@ const Header = ({ onNavigate, currentPage }) => {
               </button>
             </li>
             <li className="nav-mobile-auth">
-              <button className="btn btn-secondary btn-full">Đăng nhập</button>
-              <button className="btn btn-primary btn-full">Đăng ký</button>
+              <button className="btn btn-secondary btn-full">Login</button>
+              <button className="btn btn-primary btn-full">Sign up</button>
             </li>
           </ul>
         </nav>
