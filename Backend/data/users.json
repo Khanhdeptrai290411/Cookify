@@ -1,0 +1,40 @@
+[
+  {
+    "id": 5,
+    "username": "kay",
+    "email": "kayy@example.com",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwidXNlcm5hbWUiOiJrYXkiLCJlbWFpbCI6ImtheXlAZXhhbXBsZS5jb20iLCJpYXQiOjE3NTI0NzE5NDMsImV4cCI6MTc1MzA3Njc0M30.yOfBfiQZlnGM0fjcDgpqF8aGqCrwfzJoVdFvQp6nG50",
+    "profile": {
+      "id": 4,
+      "userId": 5,
+      "avatarUrl": null,
+      "bio": "",
+      "dietaryPreference": ""
+    }
+  },
+  {
+    "id": 6,
+    "username": "Khanhdeptrai29044",
+    "email": "quockhanhhhh28004@gmail.com",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NiwidXNlcm5hbWUiOiJLaGFuaGRlcHRyYWkyOTA0NCIsImVtYWlsIjoicXVvY2toYW5oaGhoMjgwMDRAZ21haWwuY29tIiwiaWF0IjoxNzUyNDc0NDc0LCJleHAiOjE3NTMwNzkyNzR9.Jfme0ShN5ExgsZ_iJ9uk-15Zp2bZcQ595ZTBSuD-YLI",
+    "profile": {
+      "id": 5,
+      "userId": 6,
+      "avatarUrl": "/uploads/avatars/avatar-1752474627119-621516641.png",
+      "bio": "",
+      "dietaryPreference": ""
+    }
+  },
+  {
+    "id": 7,
+    "username": "Khanhdeptrai",
+    "email": "khanhndq.22it@vku.udn.vn",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NywidXNlcm5hbWUiOiJLaGFuaGRlcHRyYWkiLCJlbWFpbCI6ImtoYW5obmRxLjIyaXRAdmt1LnVkbi52biIsImlhdCI6MTc1MjQ3MzgyMSwiZXhwIjoxNzUzMDc4NjIxfQ.L4boPqIO3w71cl-NgUEM-JWWTeZGqJ7CjbATxHhy5yM",
+    "profile": {
+      "userId": 7,
+      "avatarUrl": null,
+      "bio": "",
+      "dietaryPreference": ""
+    }
+  }
+]
