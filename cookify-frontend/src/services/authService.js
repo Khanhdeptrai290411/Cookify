@@ -4,43 +4,47 @@ class AuthService {
   // Register new user
   static async register(userData) {
     try {
-      const response = await api.post('/auth/register', userData);
-      if (response.data.success) {
+      const response = await api.post('/register', userData);
+      if (response.data.token) {
         // Save token to localStorage
-        localStorage.setItem('token', response.data.data.token);
-        localStorage.setItem('user', JSON.stringify(response.data.data.user));
+        localStorage.setItem('token', response.data.token);
+        localStorage.setItem('user', JSON.stringify(response.data.user));
         return response.data;
       }
       return response.data;
     } catch (error) {
-      throw error.response?.data || { success: false, message: 'Registration failed' };
+      throw error.response?.data || { message: 'Registration failed' };
     }
   }
 
   // Login user
   static async login(credentials) {
     try {
-      const response = await api.post('/auth/login', credentials);
-      if (response.data.success) {
+      const response = await api.post('/login', credentials);
+      if (response.data.token) {
         // Save token and user info to localStorage
-        localStorage.setItem('token', response.data.data.token);
-        localStorage.setItem('user', JSON.stringify(response.data.data.user));
-        if (response.data.data.profile) {
-          localStorage.setItem('profile', JSON.stringify(response.data.data.profile));
-        }
+        localStorage.setItem('token', response.data.token);
+        localStorage.setItem('user', JSON.stringify(response.data.user));
         return response.data;
       }
       return response.data;
     } catch (error) {
-      throw error.response?.data || { success: false, message: 'Login failed' };
+      throw error.response?.data || { message: 'Login failed' };
     }
   }
 
   // Logout user
-  static logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('profile');
+  static async logout() {
+    try {
+      await api.post('/logout');
+    } catch (error) {
+      console.error('Logout API error:', error);
+    } finally {
+      // Always clear local storage
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('profile');
+    }
   }
 
   // Get current user
@@ -68,14 +72,10 @@ class AuthService {
   // Get user profile from server
   static async getProfile() {
     try {
-      const response = await api.get('/auth/profile');
-      if (response.data.success) {
-        localStorage.setItem('profile', JSON.stringify(response.data.data.profile));
-        return response.data;
-      }
+      const response = await api.get('/me');
       return response.data;
     } catch (error) {
-      throw error.response?.data || { success: false, message: 'Failed to get profile' };
+      throw error.response?.data || { message: 'Failed to get profile' };
     }
   }
 
@@ -97,19 +97,31 @@ class AuthService {
         formData.append('avatar', profileData.avatar);
       }
 
-      const response = await api.put('/auth/profile', formData, {
+      const response = await api.put('/me', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
       });
 
-      if (response.data.success) {
-        localStorage.setItem('profile', JSON.stringify(response.data.data));
-        return response.data;
-      }
       return response.data;
     } catch (error) {
-      throw error.response?.data || { success: false, message: 'Failed to update profile' };
+      throw error.response?.data || { message: 'Failed to update profile' };
+    }
+  }
+
+  // Update user account (name, email, password)
+  static async updateUser(userData) {
+    try {
+      const response = await api.put('/me/update', userData);
+      
+      // Update localStorage if user data changed
+      if (response.data.user) {
+        localStorage.setItem('user', JSON.stringify(response.data.user));
+      }
+      
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || { message: 'Failed to update user' };
     }
   }
 }

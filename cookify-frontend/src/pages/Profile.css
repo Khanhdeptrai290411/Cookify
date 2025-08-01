@@ -136,10 +136,11 @@
 .profile-actions {
   display: flex;
   gap: 15px;
-  margin-top: 20px;
+  margin-top: 30px;
+  flex-wrap: wrap;
 }
 
-.edit-btn, .logout-btn {
+.edit-btn, .logout-btn, .update-account-btn {
   padding: 12px 24px;
   border-radius: 8px;
   font-size: 14px;
@@ -147,6 +148,9 @@
   cursor: pointer;
   transition: transform 0.2s ease;
   border: none;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
 }
 
 .edit-btn {
@@ -159,7 +163,12 @@
   color: white;
 }
 
-.edit-btn:hover, .logout-btn:hover {
+.update-account-btn {
+  background: #28a745;
+  color: white;
+}
+
+.edit-btn:hover, .logout-btn:hover, .update-account-btn:hover {
   transform: translateY(-2px);
 }
 
@@ -260,6 +269,10 @@
   
   .edit-btn, .logout-btn,
   .save-btn, .cancel-btn {
+    width: 100%;
+  }
+  
+  .update-account-btn {
     width: 100%;
   }
 } 

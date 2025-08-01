@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import AuthService from '../services/authService';
+import { useAuth } from '../contexts/AuthContext';
 import './Login.css';
 
 const Login = () => {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -58,15 +59,15 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const response = await AuthService.login(formData);
+      const result = await login(formData);
       
-      if (response.success) {
+      if (result.success) {
         setMessage('Login successful! Redirecting...');
         setTimeout(() => {
           navigate('/');
         }, 1000);
       } else {
-        setMessage(response.message || 'Login failed');
+        setMessage(result.message || 'Login failed');
       }
     } catch (error) {
       setMessage(error.message || 'Login failed');

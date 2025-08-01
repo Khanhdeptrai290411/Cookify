@@ -1,17 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import AuthService from '../services/authService';
+import { useAuth } from '../contexts/AuthContext';
 import './Header.css';
 
 const Header = ({ onNavigate, currentPage }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [user, setUser] = useState(null);
+  const { user, logout, isAuthenticated } = useAuth();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const currentUser = AuthService.getCurrentUser();
-    setUser(currentUser);
-  }, []);
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -30,9 +25,8 @@ const Header = ({ onNavigate, currentPage }) => {
     }
   };
 
-  const handleLogout = () => {
-    AuthService.logout();
-    setUser(null);
+  const handleLogout = async () => {
+    await logout();
     navigate('/login');
   };
 
@@ -102,9 +96,9 @@ const Header = ({ onNavigate, currentPage }) => {
 
           {/* Auth Buttons */}
           <div className="auth-buttons">
-            {user ? (
+            {isAuthenticated && user ? (
               <div className="user-menu">
-                <span className="username">Welcome, {user.username}</span>
+                <span className="username">Welcome, {user.name}</span>
                 <button className="btn btn-secondary" onClick={handleLogout}>Logout</button>
               </div>
             ) : (
@@ -179,9 +173,9 @@ const Header = ({ onNavigate, currentPage }) => {
               </button>
             </li>
             <li className="nav-mobile-auth">
-              {user ? (
+              {isAuthenticated && user ? (
                 <div className="mobile-user-menu">
-                  <span className="mobile-username">Welcome, {user.username}</span>
+                  <span className="mobile-username">Welcome, {user.name}</span>
                   <button className="btn btn-secondary btn-full" onClick={handleLogout}>Logout</button>
                 </div>
               ) : (

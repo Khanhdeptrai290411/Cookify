@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import AuthService from '../services/authService';
 import './Profile.css';
 
 const Profile = () => {
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
+  const { user, logout, isAuthenticated } = useAuth();
   const [profile, setProfile] = useState(null);
   const [formData, setFormData] = useState({
     bio: '',
@@ -18,15 +19,13 @@ const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
-    const currentUser = AuthService.getCurrentUser();
-    const currentProfile = AuthService.getCurrentProfile();
-
-    if (!currentUser) {
+    if (!isAuthenticated) {
       navigate('/login');
       return;
     }
 
-    setUser(currentUser);
+    const currentProfile = AuthService.getCurrentProfile();
+
     setProfile(currentProfile);
 
     if (currentProfile) {
@@ -38,7 +37,7 @@ const Profile = () => {
         setAvatarPreview(`http://localhost:5000${currentProfile.avatarUrl}`);
       }
     }
-  }, [navigate]);
+  }, [isAuthenticated, navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -88,12 +87,12 @@ const Profile = () => {
     }
   };
 
-  const handleLogout = () => {
-    AuthService.logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/login');
   };
 
-  if (!user) {
+  if (!isAuthenticated || !user) {
     return <div>Loading...</div>;
   }
 
@@ -138,8 +137,8 @@ const Profile = () => {
 
           <div className="profile-info">
             <div className="info-group">
-              <label>Username</label>
-              <p className="info-value">{user.username}</p>
+              <label>Name</label>
+              <p className="info-value">{user.name}</p>
             </div>
 
             <div className="info-group">
@@ -160,6 +159,9 @@ const Profile = () => {
                 </div>
 
                 <div className="profile-actions">
+                  <Link to="/update-account" className="update-account-btn">
+                    Update Account
+                  </Link>
                   <button 
                     className="edit-btn"
                     onClick={() => setIsEditing(true)}

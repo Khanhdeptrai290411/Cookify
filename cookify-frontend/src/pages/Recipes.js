@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import RecipeCard from '../components/RecipeCard';
-import apiService from '../services/api';
+import recipeService from '../services/recipeService';
 import './Recipes.css';
 
 const Recipes = ({ onRecipeClick }) => {
@@ -23,24 +23,35 @@ const Recipes = ({ onRecipeClick }) => {
     if (savedIngredients) {
       const ingredients = JSON.parse(savedIngredients);
       setSelectedIngredients(ingredients);
-      searchRecipes(ingredients);
+      // Only search if we have ingredients
+      if (ingredients && ingredients.length > 0) {
+        searchRecipes(ingredients);
+      }
     }
   }, []);
 
   useEffect(() => {
-    loadCuisinesAndDiets();
-  }, []);
+    // Only load cuisines and diets if they haven't been loaded yet
+    if (cuisines.length === 0 && diets.length === 0) {
+      loadCuisinesAndDiets();
+    }
+  }, [cuisines.length, diets.length]);
 
   const loadCuisinesAndDiets = async () => {
     try {
       const [cuisinesData, dietsData] = await Promise.all([
-        apiService.getCuisines(),
-        apiService.getDiets()
+        recipeService.getCuisines(),
+        recipeService.getDiets()
       ]);
-      setCuisines(cuisinesData.data || []);
-      setDiets(dietsData.data || []);
+      
+      // RecipeService now returns arrays directly
+      setCuisines(Array.isArray(cuisinesData) ? cuisinesData : []);
+      setDiets(Array.isArray(dietsData) ? dietsData : []);
     } catch (error) {
       console.error('Error loading cuisines and diets:', error);
+      // Set empty arrays as fallback
+      setCuisines([]);
+      setDiets([]);
     }
   };
 
@@ -59,10 +70,10 @@ const Recipes = ({ onRecipeClick }) => {
         ranking: 2
       };
 
-      const response = await apiService.searchRecipesByIngredients(ingredients, options);
+      const response = await recipeService.searchByIngredients(ingredients, options);
       
       if (response.success) {
-        setRecipes(response.data.recipes || []);
+        setRecipes(response.data.recipes || response.recipes || []);
       } else {
         setError(response.message || 'Could not find recipes');
       }
@@ -203,7 +214,7 @@ const Recipes = ({ onRecipeClick }) => {
                     className="filter-select"
                   >
                     <option value="">All</option>
-                    {diets.map(diet => (
+                    {Array.isArray(diets) && diets.map(diet => (
                       <option key={diet} value={diet}>{diet}</option>
                     ))}
                   </select>

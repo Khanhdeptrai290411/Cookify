@@ -29,8 +29,9 @@
     "id": 7,
     "username": "Khanhdeptrai",
     "email": "khanhndq.22it@vku.udn.vn",
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NywidXNlcm5hbWUiOiJLaGFuaGRlcHRyYWkiLCJlbWFpbCI6ImtoYW5obmRxLjIyaXRAdmt1LnVkbi52biIsImlhdCI6MTc1MjQ3MzgyMSwiZXhwIjoxNzUzMDc4NjIxfQ.L4boPqIO3w71cl-NgUEM-JWWTeZGqJ7CjbATxHhy5yM",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NywidXNlcm5hbWUiOiJLaGFuaGRlcHRyYWkiLCJlbWFpbCI6ImtoYW5obmRxLjIyaXRAdmt1LnVkbi52biIsImlhdCI6MTc1MjQ3NTAzMSwiZXhwIjoxNzUzMDc5ODMxfQ.7YbodhCCdsMopcHO1zzHZFq_CfqqQBMfAafuhjCp1Cg",
     "profile": {
+      "id": 6,
       "userId": 7,
       "avatarUrl": null,
       "bio": "",

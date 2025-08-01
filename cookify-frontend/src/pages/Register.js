@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import AuthService from '../services/authService';
+import { useAuth } from '../contexts/AuthContext';
 import './Register.css';
 
 const Register = () => {
   const navigate = useNavigate();
+  const { register } = useAuth();
   const [formData, setFormData] = useState({
-    username: '',
+    name: '',
     email: '',
     password: '',
-    confirmPassword: ''
+    password_confirmation: ''
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -33,10 +34,10 @@ const Register = () => {
   const validateForm = () => {
     const newErrors = {};
 
-    if (!formData.username) {
-      newErrors.username = 'Username is required';
-    } else if (formData.username.length < 3) {
-      newErrors.username = 'Username must be at least 3 characters';
+    if (!formData.name) {
+      newErrors.name = 'Name is required';
+    } else if (formData.name.length < 3) {
+      newErrors.name = 'Name must be at least 3 characters';
     }
 
     if (!formData.email) {
@@ -51,10 +52,10 @@ const Register = () => {
       newErrors.password = 'Password must be at least 6 characters';
     }
 
-    if (!formData.confirmPassword) {
-      newErrors.confirmPassword = 'Please confirm your password';
-    } else if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = 'Passwords do not match';
+    if (!formData.password_confirmation) {
+      newErrors.password_confirmation = 'Please confirm your password';
+    } else if (formData.password !== formData.password_confirmation) {
+      newErrors.password_confirmation = 'Passwords do not match';
     }
 
     setErrors(newErrors);
@@ -73,20 +74,21 @@ const Register = () => {
 
     try {
       const userData = {
-        username: formData.username,
+        name: formData.name,
         email: formData.email,
-        password: formData.password
+        password: formData.password,
+        password_confirmation: formData.password_confirmation
       };
 
-      const response = await AuthService.register(userData);
+      const result = await register(userData);
       
-      if (response.success) {
+      if (result.success) {
         setMessage('Registration successful! Redirecting...');
         setTimeout(() => {
           navigate('/');
         }, 1000);
       } else {
-        setMessage(response.message || 'Registration failed');
+        setMessage(result.message || 'Registration failed');
       }
     } catch (error) {
       setMessage(error.message || 'Registration failed');
@@ -111,17 +113,17 @@ const Register = () => {
 
         <form onSubmit={handleSubmit} className="register-form">
           <div className="form-group">
-            <label htmlFor="username">Username</label>
+            <label htmlFor="name">Name</label>
             <input
               type="text"
-              id="username"
-              name="username"
-              value={formData.username}
+              id="name"
+              name="name"
+              value={formData.name}
               onChange={handleChange}
-              className={errors.username ? 'error' : ''}
-              placeholder="Enter your username"
+              className={errors.name ? 'error' : ''}
+              placeholder="Enter your name"
             />
-            {errors.username && <span className="error-text">{errors.username}</span>}
+            {errors.name && <span className="error-text">{errors.name}</span>}
           </div>
 
           <div className="form-group">
@@ -153,17 +155,17 @@ const Register = () => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="confirmPassword">Confirm Password</label>
+            <label htmlFor="password_confirmation">Confirm Password</label>
             <input
               type="password"
-              id="confirmPassword"
-              name="confirmPassword"
-              value={formData.confirmPassword}
+              id="password_confirmation"
+              name="password_confirmation"
+              value={formData.password_confirmation}
               onChange={handleChange}
-              className={errors.confirmPassword ? 'error' : ''}
+              className={errors.password_confirmation ? 'error' : ''}
               placeholder="Confirm your password"
             />
-            {errors.confirmPassword && <span className="error-text">{errors.confirmPassword}</span>}
+            {errors.password_confirmation && <span className="error-text">{errors.password_confirmation}</span>}
           </div>
 
           <button 
