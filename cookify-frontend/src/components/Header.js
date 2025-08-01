@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import './Header.css';
 
 const Header = ({ onNavigate, currentPage }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user, logout, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -11,6 +15,19 @@ const Header = ({ onNavigate, currentPage }) => {
   const handleNavigation = (page) => {
     onNavigate(page);
     setIsMenuOpen(false);
+  };
+
+  const handleAuthClick = (action) => {
+    if (action === 'login') {
+      navigate('/login');
+    } else if (action === 'register') {
+      navigate('/register');
+    }
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
   };
 
   return (
@@ -31,7 +48,7 @@ const Header = ({ onNavigate, currentPage }) => {
                   onClick={() => handleNavigation('home')}
                   className={`nav-link ${currentPage === 'home' ? 'active' : ''}`}
                 >
-                  Trang chủ
+                  Home
                 </button>
               </li>
               <li>
@@ -39,7 +56,7 @@ const Header = ({ onNavigate, currentPage }) => {
                   onClick={() => handleNavigation('recipes')}
                   className={`nav-link ${currentPage === 'recipes' ? 'active' : ''}`}
                 >
-                  Công thức
+                  Recipes
                 </button>
               </li>
               <li>
@@ -55,7 +72,7 @@ const Header = ({ onNavigate, currentPage }) => {
                   onClick={() => handleNavigation('favorites')}
                   className={`nav-link ${currentPage === 'favorites' ? 'active' : ''}`}
                 >
-                  Yêu thích
+                  Favorites
                 </button>
               </li>
               <li>
@@ -63,7 +80,7 @@ const Header = ({ onNavigate, currentPage }) => {
                   onClick={() => handleNavigation('profile')}
                   className={`nav-link ${currentPage === 'profile' ? 'active' : ''}`}
                 >
-                  Cá nhân
+                  Profile
                 </button>
               </li>
               <li>
@@ -79,8 +96,17 @@ const Header = ({ onNavigate, currentPage }) => {
 
           {/* Auth Buttons */}
           <div className="auth-buttons">
-            <button className="btn btn-secondary">Đăng nhập</button>
-            <button className="btn btn-primary">Đăng ký</button>
+            {isAuthenticated && user ? (
+              <div className="user-menu">
+                <span className="username">Welcome, {user.name}</span>
+                <button className="btn btn-secondary" onClick={handleLogout}>Logout</button>
+              </div>
+            ) : (
+              <>
+                <button className="btn btn-secondary" onClick={() => handleAuthClick('login')}>Login</button>
+                <button className="btn btn-primary" onClick={() => handleAuthClick('register')}>Sign up</button>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -103,7 +129,7 @@ const Header = ({ onNavigate, currentPage }) => {
                 onClick={() => handleNavigation('home')}
                 className={`nav-mobile-link ${currentPage === 'home' ? 'active' : ''}`}
               >
-                Trang chủ
+                Home
               </button>
             </li>
             <li>
@@ -111,7 +137,7 @@ const Header = ({ onNavigate, currentPage }) => {
                 onClick={() => handleNavigation('recipes')}
                 className={`nav-mobile-link ${currentPage === 'recipes' ? 'active' : ''}`}
               >
-                Công thức
+                Recipes
               </button>
             </li>
             <li>
@@ -127,7 +153,7 @@ const Header = ({ onNavigate, currentPage }) => {
                 onClick={() => handleNavigation('favorites')}
                 className={`nav-mobile-link ${currentPage === 'favorites' ? 'active' : ''}`}
               >
-                Yêu thích
+                Favorites
               </button>
             </li>
             <li>
@@ -135,7 +161,7 @@ const Header = ({ onNavigate, currentPage }) => {
                 onClick={() => handleNavigation('profile')}
                 className={`nav-mobile-link ${currentPage === 'profile' ? 'active' : ''}`}
               >
-                Cá nhân
+                Profile
               </button>
             </li>
             <li>
@@ -147,8 +173,17 @@ const Header = ({ onNavigate, currentPage }) => {
               </button>
             </li>
             <li className="nav-mobile-auth">
-              <button className="btn btn-secondary btn-full">Đăng nhập</button>
-              <button className="btn btn-primary btn-full">Đăng ký</button>
+              {isAuthenticated && user ? (
+                <div className="mobile-user-menu">
+                  <span className="mobile-username">Welcome, {user.name}</span>
+                  <button className="btn btn-secondary btn-full" onClick={handleLogout}>Logout</button>
+                </div>
+              ) : (
+                <>
+                  <button className="btn btn-secondary btn-full" onClick={() => handleAuthClick('login')}>Login</button>
+                  <button className="btn btn-primary btn-full" onClick={() => handleAuthClick('register')}>Sign up</button>
+                </>
+              )}
             </li>
           </ul>
         </nav>

@@ -16,13 +16,19 @@ const RecipeCard = ({ recipe, onRecipeClick }) => {
     readyInMinutes,
     difficulty,
     servings,
-    ingredients,
-    matchedIngredients,
+    ingredients = [],
+    matchedIngredients = [],
     rating,
     tags = [],
     calories,
-    matchPercentage
+    matchPercentage,
+    usedIngredientCount = 0,
+    missedIngredientCount = 0
   } = recipe;
+
+  // Calculate match percentage if not provided
+  const calculatedMatchPercentage = matchPercentage || 
+    (ingredients.length > 0 ? Math.round((matchedIngredients.length / ingredients.length) * 100) : 0);
 
   return (
     <div className="recipe-card" onClick={() => onRecipeClick && onRecipeClick(id)}>
@@ -38,12 +44,6 @@ const RecipeCard = ({ recipe, onRecipeClick }) => {
             {isFavorite ? '❤️' : '🤍'}
           </button>
         </div>
-        
-        {/* Match Badge */}
-        <div className="match-badge">
-          <span className="match-percentage">{matchPercentage}%</span>
-          <span className="match-text">phù hợp</span>
-        </div>
       </div>
 
       {/* Recipe Content */}
@@ -52,18 +52,24 @@ const RecipeCard = ({ recipe, onRecipeClick }) => {
         
         {/* Recipe Meta */}
         <div className="recipe-meta">
-          <div className="meta-item">
-            <span className="meta-icon">⏱️</span>
-            <span>{readyInMinutes} phút</span>
-          </div>
-          <div className="meta-item">
-            <span className="meta-icon">👤</span>
-            <span>{servings} người</span>
-          </div>
-          <div className="meta-item">
-            <span className="meta-icon">⭐</span>
-            <span>{rating}</span>
-          </div>
+          {readyInMinutes && (
+            <div className="meta-item">
+              <span className="meta-icon">⏱️</span>
+              <span>{readyInMinutes} phút</span>
+            </div>
+          )}
+          {servings && (
+            <div className="meta-item">
+              <span className="meta-icon">👤</span>
+              <span>{servings} người</span>
+            </div>
+          )}
+          {rating && (
+            <div className="meta-item">
+              <span className="meta-icon">⭐</span>
+              <span>{rating}</span>
+            </div>
+          )}
           {calories && (
             <div className="meta-item">
               <span className="meta-icon">🔥</span>
@@ -73,42 +79,46 @@ const RecipeCard = ({ recipe, onRecipeClick }) => {
         </div>
 
         {/* Difficulty */}
-        <div className="difficulty">
-          <span className="difficulty-label">Độ khó:</span>
-          <div className="difficulty-stars">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <span 
-                key={star} 
-                className={`difficulty-star ${star <= difficulty ? 'filled' : ''}`}
-              >
-                ★
-              </span>
-            ))}
+        {difficulty && (
+          <div className="difficulty">
+            <span className="difficulty-label">Độ khó:</span>
+            <div className="difficulty-stars">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <span 
+                  key={star} 
+                  className={`difficulty-star ${star <= difficulty ? 'filled' : ''}`}
+                >
+                  ★
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Matched Ingredients */}
-        <div className="ingredients-info">
-          <div className="ingredients-count">
-            <span className="matched-count">{matchedIngredients.length}</span>
-            <span className="separator">/</span>
-            <span className="total-count">{ingredients.length}</span>
-            <span className="ingredients-label"> nguyên liệu có sẵn</span>
+        {(matchedIngredients.length > 0 || ingredients.length > 0) && (
+          <div className="ingredients-info">
+            <div className="ingredients-count">
+              <span className="matched-count">{matchedIngredients.length}</span>
+              <span className="separator">/</span>
+              <span className="total-count">{ingredients.length}</span>
+              <span className="ingredients-label"> nguyên liệu có sẵn</span>
+            </div>
+            
+            <div className="matched-ingredients">
+              {matchedIngredients.slice(0, 3).map((ingredient, index) => (
+                <span key={index} className="matched-ingredient">
+                  {ingredient}
+                </span>
+              ))}
+              {matchedIngredients.length > 3 && (
+                <span className="more-ingredients">
+                  +{matchedIngredients.length - 3} nữa
+                </span>
+              )}
+            </div>
           </div>
-          
-          <div className="matched-ingredients">
-            {matchedIngredients.slice(0, 3).map((ingredient, index) => (
-              <span key={index} className="matched-ingredient">
-                {ingredient}
-              </span>
-            ))}
-            {matchedIngredients.length > 3 && (
-              <span className="more-ingredients">
-                +{matchedIngredients.length - 3} nữa
-              </span>
-            )}
-          </div>
-        </div>
+        )}
 
         {/* Tags */}
         {tags.length > 0 && (

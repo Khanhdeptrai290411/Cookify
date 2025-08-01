@@ -1,32 +1,38 @@
 import React, { useState, useEffect } from 'react';
-import apiService from '../services/api';
+import { useParams } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import recipeService from '../services/recipeService';
 import './RecipeDetail.css';
 
-const RecipeDetail = ({ recipeId, onNavigate }) => {
+const RecipeDetail = () => {
+  const { id } = useParams();
+  const { user, isAuthenticated } = useAuth();
   const [recipe, setRecipe] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('instructions');
-  const [userRating, setUserRating] = useState(0);
-  const [comment, setComment] = useState('');
   const [comments, setComments] = useState([]);
+  const [commentContent, setCommentContent] = useState('');
+  const [commentRating, setCommentRating] = useState(0);
+  const [submittingComment, setSubmittingComment] = useState(false);
 
   useEffect(() => {
-    if (recipeId) {
+    if (id) {
       loadRecipeDetails();
     }
-  }, [recipeId]);
+  }, [id]);
 
   const loadRecipeDetails = async () => {
     setLoading(true);
     setError(null);
 
     try {
-      const response = await apiService.getRecipeDetails(recipeId);
+      const response = await recipeService.getRecipeDetails(id);
       
       if (response.success) {
+        console.log('Recipe data:', response.data); // Debug log
         setRecipe(response.data);
-        loadMockComments();
+        loadComments();
       } else {
         setError(response.message || 'Could not load recipe details');
       }
@@ -38,47 +44,61 @@ const RecipeDetail = ({ recipeId, onNavigate }) => {
     }
   };
 
-  const loadMockComments = () => {
-    const mockComments = [
-      {
-        id: 1,
-        user: 'John Doe',
-        rating: 5,
-        comment: 'Great recipe! Easy to follow and delicious.',
-        date: '2024-01-15'
-      },
-      {
-        id: 2,
-        user: 'Jane Smith',
-        rating: 4,
-        comment: 'Tasty, but a bit salty for my taste.',
-        date: '2024-01-14'
-      }
-    ];
-    setComments(mockComments);
+  const loadComments = async () => {
+    try {
+      const response = await recipeService.getComments(id);
+      setComments(response.data || response || []);
+    } catch (error) {
+      console.error('Error loading comments:', error);
+      setComments([]);
+    }
   };
 
-  const handleRatingChange = (rating) => {
-    setUserRating(rating);
-  };
-
-  const handleSubmitComment = () => {
-    if (!comment.trim() || userRating === 0) {
-      alert('Please enter a comment and rating');
+  const handleSubmitComment = async () => {
+    if (!isAuthenticated) {
+      alert('Please login to comment');
       return;
     }
 
-    const newComment = {
-      id: comments.length + 1,
-      user: 'User',
-      rating: userRating,
-      comment: comment,
-      date: new Date().toISOString().split('T')[0]
-    };
+    if (!commentContent.trim()) {
+      alert('Please enter a comment');
+      return;
+    }
 
-    setComments([newComment, ...comments]);
-    setComment('');
-    setUserRating(0);
+    if (commentRating === 0) {
+      alert('Please select a rating');
+      return;
+    }
+
+    setSubmittingComment(true);
+    try {
+      const commentData = {
+        content: commentContent.trim(),
+        rating: commentRating
+      };
+
+      await recipeService.createComment(id, commentData);
+      setCommentContent('');
+      setCommentRating(0);
+      loadComments(); // Reload comments
+    } catch (error) {
+      console.error('Error submitting comment:', error);
+      alert(error.message || 'Failed to submit comment');
+    } finally {
+      setSubmittingComment(false);
+    }
+  };
+
+  const handleDeleteComment = async (commentId) => {
+    if (!isAuthenticated) return;
+
+    try {
+      await recipeService.deleteComment(commentId);
+      loadComments(); // Reload comments
+    } catch (error) {
+      console.error('Error deleting comment:', error);
+      alert(error.message || 'Failed to delete comment');
+    }
   };
 
   if (loading) {
@@ -131,18 +151,24 @@ const RecipeDetail = ({ recipeId, onNavigate }) => {
             <h1 className="recipe-title">{recipe.title}</h1>
             
             <div className="recipe-stats">
-              <div className="stat-item">
-                <span className="stat-icon">⏱️</span>
-                <span className="stat-value">{recipe.readyInMinutes} min</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-icon">👤</span>
-                <span className="stat-value">{recipe.servings}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-icon">⭐</span>
-                <span className="stat-value">{recipe.rating}</span>
-              </div>
+              {recipe.readyInMinutes && (
+                <div className="stat-item">
+                  <span className="stat-icon">⏱️</span>
+                  <span className="stat-value">{recipe.readyInMinutes} min</span>
+                </div>
+              )}
+              {recipe.servings && (
+                <div className="stat-item">
+                  <span className="stat-icon">👤</span>
+                  <span className="stat-value">{recipe.servings}</span>
+                </div>
+              )}
+              {recipe.rating && (
+                <div className="stat-item">
+                  <span className="stat-icon">⭐</span>
+                  <span className="stat-value">{recipe.rating}</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -169,10 +195,13 @@ const RecipeDetail = ({ recipeId, onNavigate }) => {
         </div>
 
         <div className="tab-content">
+          {/* Debug section - remove this later */}
+
+
           {activeTab === 'instructions' && (
             <div className="instructions-section">
               <h3>Cooking Instructions</h3>
-              {recipe.instructions && recipe.instructions.length > 0 ? (
+              {recipe.instructions && Array.isArray(recipe.instructions) && recipe.instructions.length > 0 ? (
                 <ol className="instructions-list">
                   {recipe.instructions.map((instruction, index) => (
                     <li key={index} className="instruction-item">
@@ -180,6 +209,14 @@ const RecipeDetail = ({ recipeId, onNavigate }) => {
                     </li>
                   ))}
                 </ol>
+              ) : recipe.instructions && typeof recipe.instructions === 'string' ? (
+                <div className="instructions-text">
+                  {recipe.instructions.includes('<ol>') ? (
+                    <div dangerouslySetInnerHTML={{ __html: recipe.instructions }} />
+                  ) : (
+                    <p>{recipe.instructions}</p>
+                  )}
+                </div>
               ) : (
                 <p>No detailed instructions available.</p>
               )}
@@ -189,7 +226,7 @@ const RecipeDetail = ({ recipeId, onNavigate }) => {
           {activeTab === 'ingredients' && (
             <div className="ingredients-section">
               <h3>Required Ingredients</h3>
-              {recipe.ingredients && recipe.ingredients.length > 0 ? (
+              {recipe.ingredients && Array.isArray(recipe.ingredients) && recipe.ingredients.length > 0 ? (
                 <ul className="ingredients-list">
                   {recipe.ingredients.map((ingredient, index) => (
                     <li key={index} className="ingredient-item">
@@ -197,8 +234,19 @@ const RecipeDetail = ({ recipeId, onNavigate }) => {
                       <span className="ingredient-text">
                         {typeof ingredient === 'string' 
                           ? ingredient 
-                          : `${ingredient.amount} ${ingredient.unit} ${ingredient.name}`
+                          : `${ingredient.amount || ''} ${ingredient.unit || ''} ${ingredient.name || ingredient}`
                         }
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : recipe.extendedIngredients && Array.isArray(recipe.extendedIngredients) && recipe.extendedIngredients.length > 0 ? (
+                <ul className="ingredients-list">
+                  {recipe.extendedIngredients.map((ingredient, index) => (
+                    <li key={index} className="ingredient-item">
+                      <span className="ingredient-checkbox">☐</span>
+                      <span className="ingredient-text">
+                        {`${ingredient.amount || ''} ${ingredient.unit || ''} ${ingredient.name || ingredient.originalName || ''}`}
                       </span>
                     </li>
                   ))}
@@ -211,58 +259,84 @@ const RecipeDetail = ({ recipeId, onNavigate }) => {
 
           {activeTab === 'comments' && (
             <div className="comments-section">
-              <h3>Comments & Ratings</h3>
-              <div className="comment-form">
-                <h4>Add a comment</h4>
-                <div className="rating-section">
-                  <span>Rating:</span>
-                  <div className="rating-stars">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <button
-                        key={star}
-                        className={`rating-star ${star <= userRating ? 'filled' : ''}`}
-                        onClick={() => handleRatingChange(star)}
-                      >
-                        ★
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <textarea
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  placeholder="Share your thoughts about this recipe..."
-                  className="comment-input"
-                  rows="4"
-                />
-                <button 
-                  className="btn btn-primary"
-                  onClick={handleSubmitComment}
-                >
-                  Submit Comment
-                </button>
-              </div>
-
-              <div className="comments-list">
-                {comments.map((comment) => (
-                  <div key={comment.id} className="comment-item">
-                    <div className="comment-header">
-                      <span className="comment-user">{comment.user}</span>
-                      <div className="comment-rating">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <span 
-                            key={star} 
-                            className={`comment-star ${star <= comment.rating ? 'filled' : ''}`}
-                          >
-                            ★
-                          </span>
-                        ))}
-                      </div>
-                      <span className="comment-date">{comment.date}</span>
+              <h3>Comments & Reviews</h3>
+              
+              {/* Comment Form */}
+              {isAuthenticated ? (
+                <div className="comment-form">
+                  <h4>Add a comment</h4>
+                  <div className="rating-section">
+                    <span>Rating:</span>
+                    <div className="rating-stars">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          className={`rating-star ${star <= commentRating ? 'filled' : ''}`}
+                          onClick={() => setCommentRating(star)}
+                        >
+                          ★
+                        </button>
+                      ))}
                     </div>
-                    <p className="comment-text">{comment.comment}</p>
                   </div>
-                ))}
+                  <textarea
+                    value={commentContent}
+                    onChange={(e) => setCommentContent(e.target.value)}
+                    placeholder="Share your thoughts about this recipe..."
+                    className="comment-input"
+                    rows="4"
+                  />
+                  <button 
+                    className="btn btn-primary"
+                    onClick={handleSubmitComment}
+                    disabled={submittingComment}
+                  >
+                    {submittingComment ? 'Submitting...' : 'Submit Comment'}
+                  </button>
+                </div>
+              ) : (
+                <div className="login-prompt">
+                  <p>Please <a href="/login">login</a> to leave a comment</p>
+                </div>
+              )}
+
+              {/* Comments List */}
+              <div className="comments-list">
+                {comments.length > 0 ? (
+                  comments.map((comment) => (
+                    <div key={comment.id} className="comment-item">
+                      <div className="comment-header">
+                        <span className="comment-user">{comment.user?.name || 'Anonymous'}</span>
+                        {comment.rating > 0 && (
+                          <div className="comment-rating">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <span 
+                                key={star} 
+                                className={`comment-star ${star <= comment.rating ? 'filled' : ''}`}
+                              >
+                                ★
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <span className="comment-date">
+                          {new Date(comment.created_at).toLocaleDateString()}
+                        </span>
+                        {isAuthenticated && user?.id === comment.user_id && (
+                          <button
+                            className="delete-comment-btn"
+                            onClick={() => handleDeleteComment(comment.id)}
+                          >
+                            🗑️
+                          </button>
+                        )}
+                      </div>
+                      <p className="comment-text">{comment.content}</p>
+                    </div>
+                  ))
+                ) : (
+                  <p className="no-comments">No comments yet. Be the first to comment!</p>
+                )}
               </div>
             </div>
           )}
