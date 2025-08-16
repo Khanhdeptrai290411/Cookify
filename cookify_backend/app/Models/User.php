@@ -45,4 +45,20 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Get the recipes favorited by this user
+     */
+    public function favorites()
+    {
+        return $this->belongsToMany(Recipe::class, 'favorites', 'user_id', 'recipe_id');
+    }
+
+    /**
+     * Get the favorite records for this user
+     */
+    public function favoriteRecords()
+    {
+        return $this->hasMany(Favorite::class);
+    }
 }

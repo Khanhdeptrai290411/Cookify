@@ -12,6 +12,7 @@ return new class extends Migration {
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('recipe_id'); // ID từ Spoonacular
             $table->text('content');
+            $table->integer('rating')->default(0); // Thêm cột rating
             $table->timestamps();
         });
     }

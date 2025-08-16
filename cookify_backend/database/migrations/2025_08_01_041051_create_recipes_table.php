@@ -17,6 +17,7 @@ return new class extends Migration
         $table->integer('cook_time')->nullable();
         $table->integer('servings')->nullable();
         $table->text('diet_type')->nullable();
+        $table->text('image_url')->nullable();
         $table->timestamps();
     });
 }

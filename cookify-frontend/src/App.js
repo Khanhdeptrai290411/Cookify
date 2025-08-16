@@ -12,6 +12,7 @@ import Profile from './pages/Profile';
 import UpdateAccount from './pages/UpdateAccount';
 import ApiTest from './pages/ApiTest';
 import ApiDebug from './pages/ApiDebug';
+import Favorites from './pages/Favorites';
 import './App.css';
 
 function AppContent() {
@@ -23,6 +24,7 @@ function AppContent() {
     const path = location.pathname;
     if (path === '/') return 'home';
     if (path === '/recipes') return 'recipes';
+    if (path === '/favorites') return 'favorites';
     if (path === '/login') return 'login';
     if (path === '/register') return 'register';
     if (path === '/profile') return 'profile';
@@ -40,6 +42,9 @@ function AppContent() {
         break;
       case 'recipes':
         navigate('/recipes');
+        break;
+      case 'favorites':
+        navigate('/favorites');
         break;
       case 'login':
         navigate('/login');
@@ -75,6 +80,7 @@ function AppContent() {
         <Routes>
           <Route path="/" element={<Home onNavigate={handleNavigation} />} />
           <Route path="/recipes" element={<Recipes onRecipeClick={handleRecipeClick} />} />
+          <Route path="/favorites" element={<Favorites />} />
           <Route path="/recipe/:id" element={<RecipeDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
