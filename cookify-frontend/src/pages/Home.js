@@ -25,6 +25,21 @@ const Home = ({ onNavigate }) => {
     }
   };
 
+  const handleAddFromInput = () => {
+    if (ingredients.trim()) {
+      const inputIngredients = ingredients
+        .split(',')
+        .map(ingredient => ingredient.trim())
+        .filter(ingredient => ingredient.length > 0)
+        .filter(ingredient => !selectedIngredients.includes(ingredient));
+      
+      if (inputIngredients.length > 0) {
+        setSelectedIngredients([...selectedIngredients, ...inputIngredients]);
+        setIngredients(''); // Clear input after adding
+      }
+    }
+  };
+
   const handleRemoveIngredient = (ingredient) => {
     setSelectedIngredients(selectedIngredients.filter(item => item !== ingredient));
   };
@@ -32,20 +47,36 @@ const Home = ({ onNavigate }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (selectedIngredients.length === 0) {
-      alert('Vui lòng chọn ít nhất một nguyên liệu');
+    // Process text input ingredients
+    let allIngredients = [...selectedIngredients];
+    
+    if (ingredients.trim()) {
+      // Split by comma and clean up each ingredient
+      const inputIngredients = ingredients
+        .split(',')
+        .map(ingredient => ingredient.trim())
+        .filter(ingredient => ingredient.length > 0)
+        .filter(ingredient => !allIngredients.includes(ingredient)); // Avoid duplicates
+      
+      allIngredients = [...allIngredients, ...inputIngredients];
+    }
+    
+    if (allIngredients.length === 0) {
+      alert('Please select or enter at least one ingredient');
       return;
     }
 
+    console.log('Searching with ingredients:', allIngredients);
+
     try {
-      // Lưu nguyên liệu vào localStorage để sử dụng ở trang recipes
-      localStorage.setItem('selectedIngredients', JSON.stringify(selectedIngredients));
+      // Save ingredients to localStorage for use on recipes page
+      localStorage.setItem('selectedIngredients', JSON.stringify(allIngredients));
       
-      // Chuyển đến trang recipes
+      // Navigate to recipes page
       onNavigate('recipes');
     } catch (error) {
       console.error('Error:', error);
-      alert('Có lỗi xảy ra. Vui lòng thử lại.');
+      alert('An error occurred. Please try again.');
     }
   };
 
@@ -86,11 +117,19 @@ const Home = ({ onNavigate }) => {
                   type="text"
                   value={ingredients}
                   onChange={handleIngredientInput}
-                  placeholder="Enter raw materials (separated by commas)..."
+                  placeholder="Enter ingredients (separated by commas)..."
                   className="ingredients-input"
                 />
+                <button 
+                  type="button"
+                  onClick={handleAddFromInput}
+                  className="btn btn-secondary add-btn"
+                  disabled={!ingredients.trim()}
+                >
+                  ➕ Add
+                </button>
                 <button type="submit" className="btn btn-primary search-btn">
-                  🍳 Suggest food
+                  🍳 Search Recipes
                 </button>
               </div>
             </form>

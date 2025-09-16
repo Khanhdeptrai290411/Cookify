@@ -12,6 +12,7 @@ import Profile from './pages/Profile';
 import UpdateAccount from './pages/UpdateAccount';
 import ApiTest from './pages/ApiTest';
 import ApiDebug from './pages/ApiDebug';
+import FavoriteTest from './pages/FavoriteTest';
 import Favorites from './pages/Favorites';
 import './App.css';
 
@@ -29,9 +30,9 @@ function AppContent() {
     if (path === '/register') return 'register';
     if (path === '/profile') return 'profile';
     if (path === '/update-account') return 'update-account';
-    if (path === '/api-test') return 'api-test';
-    if (path === '/api-debug') return 'api-debug';
-    if (path.startsWith('/recipe/')) return 'recipe-detail';
+    // if (path === '/api-test') return 'api-test';
+    // if (path === '/api-debug') return 'api-debug';
+    // if (path.startsWith('/recipe/')) return 'recipe-detail';
     return 'home';
   };
 
@@ -58,12 +59,12 @@ function AppContent() {
       case 'update-account':
         navigate('/update-account');
         break;
-      case 'api-test':
-        navigate('/api-test');
-        break;
-      case 'api-debug':
-        navigate('/api-debug');
-        break;
+      // case 'api-test':
+      //   navigate('/api-test');
+      //   break;
+      // case 'api-debug':
+      //   navigate('/api-debug');
+      //   break;
       default:
         navigate('/');
     }
@@ -86,8 +87,9 @@ function AppContent() {
           <Route path="/register" element={<Register />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/update-account" element={<UpdateAccount />} />
-          <Route path="/api-test" element={<ApiTest />} />
-          <Route path="/api-debug" element={<ApiDebug />} />
+            {/* <Route path="/api-test" element={<ApiTest />} />
+           <Route path="/api-debug" element={<ApiDebug />} />
+           <Route path="/favorite-test" element={<FavoriteTest />} /> */}
         </Routes>
       </main>
       <Footer />

@@ -59,14 +59,14 @@ const Header = ({ onNavigate, currentPage }) => {
                   Recipes
                 </button>
               </li>
-              <li>
+              {/* <li>
                 <button 
                   onClick={() => handleNavigation('blog')}
                   className={`nav-link ${currentPage === 'blog' ? 'active' : ''}`}
                 >
                   Blog
                 </button>
-              </li>
+              </li> */}
               <li>
                 <button 
                   onClick={() => handleNavigation('favorites')}
@@ -83,14 +83,14 @@ const Header = ({ onNavigate, currentPage }) => {
                   Profile
                 </button>
               </li>
-              <li>
+              {/* <li>
                 <button 
                   onClick={() => handleNavigation('api-test')}
                   className={`nav-link ${currentPage === 'api-test' ? 'active' : ''}`}
                 >
                   API Test
                 </button>
-              </li>
+              </li> */}
             </ul>
           </nav>
 
@@ -140,14 +140,14 @@ const Header = ({ onNavigate, currentPage }) => {
                 Recipes
               </button>
             </li>
-            <li>
+            {/* <li>
               <button 
                 onClick={() => handleNavigation('blog')}
                 className={`nav-mobile-link ${currentPage === 'blog' ? 'active' : ''}`}
               >
                 Blog
               </button>
-            </li>
+            </li> */}
             <li>
               <button 
                 onClick={() => handleNavigation('favorites')}
@@ -164,14 +164,14 @@ const Header = ({ onNavigate, currentPage }) => {
                 Profile
               </button>
             </li>
-            <li>
+            {/* <li>
               <button 
                 onClick={() => handleNavigation('api-test')}
                 className={`nav-mobile-link ${currentPage === 'api-test' ? 'active' : ''}`}
               >
                 API Test
               </button>
-            </li>
+            </li> */}
             <li className="nav-mobile-auth">
               {isAuthenticated && user ? (
                 <div className="mobile-user-menu">

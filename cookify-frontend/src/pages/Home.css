@@ -118,6 +118,26 @@
   white-space: nowrap;
 }
 
+.add-btn {
+  padding: 1rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--cream-dark) !important;
+  color: var(--text-primary) !important;
+  border: 2px solid var(--border-medium) !important;
+}
+
+.add-btn:hover:not(:disabled) {
+  background: var(--border-medium) !important;
+  color: var(--white) !important;
+}
+
+.add-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Selected Ingredients */
 .selected-ingredients {
   margin-bottom: 2rem;

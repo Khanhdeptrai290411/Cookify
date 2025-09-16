@@ -7,22 +7,18 @@ use App\Models\Recipe;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Validator;
 
 class FavoriteController extends Controller
 {
     /**
      * Get user's favorite recipes
-     * 
-     * @param Request $request
-     * @return JsonResponse
+     * GET /favorites
      */
     public function getUserFavorites(Request $request): JsonResponse
     {
         try {
             $user = $request->user();
             
-            // Lấy favorites với thông tin đầy đủ của recipe
             $favorites = Favorite::where('user_id', $user->id)
                 ->with('recipe')
                 ->get()
@@ -30,16 +26,11 @@ class FavoriteController extends Controller
                     return $favorite->recipe;
                 });
 
-            Log::info('User favorites retrieved successfully', [
-                'user_id' => $user->id, 
-                'count' => $favorites->count()
-            ]);
-
             return response()->json([
                 'success' => true,
                 'message' => 'Favorites retrieved successfully',
                 'data' => $favorites
-            ], 200);
+            ]);
 
         } catch (\Exception $e) {
             Log::error('Error retrieving user favorites', [
@@ -57,36 +48,29 @@ class FavoriteController extends Controller
 
     /**
      * Add a recipe to favorites
-     * 
-     * @param Request $request
-     * @param int $recipeId
-     * @return JsonResponse
+     * POST /recipes/{recipeId}/favorite
      */
     public function addToFavorites(Request $request, $recipeId): JsonResponse
     {
         try {
             $user = $request->user();
             
-            // Validate recipe ID
-            $validator = Validator::make(['recipe_id' => $recipeId], [
-                'recipe_id' => 'required|integer|min:1'
-            ]);
+            // Check if already favorited
+            $existingFavorite = Favorite::where('user_id', $user->id)
+                ->where('recipe_id', $recipeId)
+                ->first();
 
-            if ($validator->fails()) {
+            if ($existingFavorite) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Invalid recipe ID',
-                    'errors' => $validator->errors()
-                ], 422);
+                    'message' => 'Recipe is already in favorites'
+                ], 409);
             }
 
-            // Check if recipe exists in local database
+            // Check if recipe exists, if not create it
             $recipe = Recipe::find($recipeId);
-            
-            // If recipe doesn't exist, create it with data from request
             if (!$recipe) {
                 $recipeData = $request->all();
-                
                 $recipe = Recipe::create([
                     'id' => $recipeId,
                     'title' => $recipeData['title'] ?? 'Recipe ' . $recipeId,
@@ -97,44 +81,19 @@ class FavoriteController extends Controller
                 ]);
             }
 
-            // Check if already favorited
-            $existingFavorite = Favorite::where('user_id', $user->id)
-                ->where('recipe_id', $recipeId)
-                ->first();
-
-            if ($existingFavorite) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Recipe already in favorites'
-                ], 409);
-            }
-
             // Add to favorites
-            $favorite = Favorite::create([
+            Favorite::create([
                 'user_id' => $user->id,
                 'recipe_id' => $recipeId,
                 'added_at' => now()
             ]);
 
-            Log::info('Recipe added to favorites successfully', [
-                'user_id' => $user->id,
-                'recipe_id' => $recipeId,
-                'favorite_id' => $favorite->id
-            ]);
-
             return response()->json([
                 'success' => true,
-                'message' => 'Recipe added to favorites successfully',
-                'data' => $recipe
-            ], 201);
-
-        } catch (\Exception $e) {
-            Log::error('Error adding recipe to favorites', [
-                'user_id' => $request->user()->id ?? 'unknown',
-                'recipe_id' => $recipeId,
-                'error' => $e->getMessage()
+                'message' => 'Recipe added to favorites successfully'
             ]);
 
+        } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to add recipe to favorites',
@@ -145,29 +104,13 @@ class FavoriteController extends Controller
 
     /**
      * Remove a recipe from favorites
-     * 
-     * @param Request $request
-     * @param int $recipeId
-     * @return JsonResponse
+     * DELETE /recipes/{recipeId}/favorite
      */
     public function removeFromFavorites(Request $request, $recipeId): JsonResponse
     {
         try {
             $user = $request->user();
             
-            // Validate recipe ID
-            $validator = Validator::make(['recipe_id' => $recipeId], [
-                'recipe_id' => 'required|integer|min:1'
-            ]);
-
-            if ($validator->fails()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Invalid recipe ID',
-                    'errors' => $validator->errors()
-                ], 422);
-            }
-
             $favorite = Favorite::where('user_id', $user->id)
                 ->where('recipe_id', $recipeId)
                 ->first();
@@ -175,29 +118,18 @@ class FavoriteController extends Controller
             if (!$favorite) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Recipe not in favorites'
+                    'message' => 'Recipe is not in favorites'
                 ], 404);
             }
 
             $favorite->delete();
 
-            Log::info('Recipe removed from favorites successfully', [
-                'user_id' => $user->id,
-                'recipe_id' => $recipeId
-            ]);
-
             return response()->json([
                 'success' => true,
                 'message' => 'Recipe removed from favorites successfully'
-            ], 200);
-
-        } catch (\Exception $e) {
-            Log::error('Error removing recipe from favorites', [
-                'user_id' => $request->user()->id ?? 'unknown',
-                'recipe_id' => $recipeId,
-                'error' => $e->getMessage()
             ]);
 
+        } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to remove recipe from favorites',
@@ -208,49 +140,28 @@ class FavoriteController extends Controller
 
     /**
      * Check if a recipe is favorited by the user
-     * 
-     * @param Request $request
-     * @param int $recipeId
-     * @return JsonResponse
+     * GET /recipes/{recipeId}/favorite/status
      */
     public function checkFavoriteStatus(Request $request, $recipeId): JsonResponse
     {
         try {
             $user = $request->user();
             
-            // Validate recipe ID
-            $validator = Validator::make(['recipe_id' => $recipeId], [
-                'recipe_id' => 'required|integer|min:1'
-            ]);
-
-            if ($validator->fails()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Invalid recipe ID',
-                    'errors' => $validator->errors()
-                ], 422);
-            }
-
             $isFavorited = Favorite::where('user_id', $user->id)
                 ->where('recipe_id', $recipeId)
                 ->exists();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Favorite status checked successfully',
+                'is_favorited' => $isFavorited,
                 'data' => [
+                    'is_favorited' => $isFavorited,
                     'recipe_id' => $recipeId,
-                    'is_favorited' => $isFavorited
+                    'user_id' => $user->id
                 ]
-            ], 200);
-
-        } catch (\Exception $e) {
-            Log::error('Error checking favorite status', [
-                'user_id' => $request->user()->id ?? 'unknown',
-                'recipe_id' => $recipeId,
-                'error' => $e->getMessage()
             ]);
 
+        } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to check favorite status',
@@ -261,46 +172,13 @@ class FavoriteController extends Controller
 
     /**
      * Toggle favorite status (add if not favorited, remove if favorited)
-     * 
-     * @param Request $request
-     * @param int $recipeId
-     * @return JsonResponse
+     * POST /recipes/{recipeId}/favorite/toggle
      */
     public function toggleFavorite(Request $request, $recipeId): JsonResponse
     {
         try {
             $user = $request->user();
             
-            // Validate recipe ID
-            $validator = Validator::make(['recipe_id' => $recipeId], [
-                'recipe_id' => 'required|integer|min:1'
-            ]);
-
-            if ($validator->fails()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Invalid recipe ID',
-                    'errors' => $validator->errors()
-                ], 422);
-            }
-
-            // Check if recipe exists in local database
-            $recipe = Recipe::find($recipeId);
-            
-            // If recipe doesn't exist, create it with data from request
-            if (!$recipe) {
-                $recipeData = $request->all();
-                
-                $recipe = Recipe::create([
-                    'id' => $recipeId,
-                    'title' => $recipeData['title'] ?? 'Recipe ' . $recipeId,
-                    'cook_time' => $recipeData['readyInMinutes'] ?? 30,
-                    'servings' => $recipeData['servings'] ?? 4,
-                    'diet_type' => $recipeData['diet'] ?? 'Unknown',
-                    'image_url' => $recipeData['image'] ?? ''
-                ]);
-            }
-
             $favorite = Favorite::where('user_id', $user->id)
                 ->where('recipe_id', $recipeId)
                 ->first();
@@ -312,43 +190,47 @@ class FavoriteController extends Controller
                 $isFavorited = false;
             } else {
                 // Add to favorites
+                // First ensure recipe exists
+                $recipe = Recipe::find($recipeId);
+                if (!$recipe) {
+                    $recipeData = $request->all();
+                    $recipe = Recipe::create([
+                        'id' => $recipeId,
+                        'title' => $recipeData['title'] ?? 'Recipe ' . $recipeId,
+                        'cook_time' => $recipeData['readyInMinutes'] ?? 30,
+                        'servings' => $recipeData['servings'] ?? 4,
+                        'diet_type' => $recipeData['diet'] ?? 'Unknown',
+                        'image_url' => $recipeData['image'] ?? ''
+                    ]);
+                }
+
                 Favorite::create([
                     'user_id' => $user->id,
                     'recipe_id' => $recipeId,
                     'added_at' => now()
                 ]);
+                
                 $message = 'Recipe added to favorites';
                 $isFavorited = true;
             }
 
-            Log::info('Recipe favorite status toggled successfully', [
-                'user_id' => $user->id,
-                'recipe_id' => $recipeId,
-                'is_favorited' => $isFavorited
-            ]);
-
             return response()->json([
                 'success' => true,
                 'message' => $message,
+                'is_favorited' => $isFavorited,
                 'data' => [
-                    'recipe_id' => $recipeId,
                     'is_favorited' => $isFavorited,
-                    'recipe' => $recipe
+                    'recipe_id' => $recipeId,
+                    'user_id' => $user->id
                 ]
-            ], 200);
-
-        } catch (\Exception $e) {
-            Log::error('Error toggling favorite status', [
-                'user_id' => $request->user()->id ?? 'unknown',
-                'recipe_id' => $recipeId,
-                'error' => $e->getMessage()
             ]);
 
+        } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to toggle favorite status',
+                'message' => 'Failed to toggle favorite',
                 'error' => $e->getMessage()
             ], 500);
         }
     }
-} 
+}

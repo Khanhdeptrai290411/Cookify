@@ -1,118 +1,61 @@
-const API_BASE_URL = 'http://localhost:8000/api';
+import api from './api1';
 
 class FavoriteService {
-  constructor() {
-    this.baseURL = API_BASE_URL;
-  }
-
-  getAuthToken() {
-    return localStorage.getItem('token');
-  }
-
-  getAuthHeaders() {
-    const token = this.getAuthToken();
-    return {
-      'Content-Type': 'application/json',
-      'Authorization': token ? `Bearer ${token}` : '',
-    };
-  }
-
+  
   async addToFavorites(recipeId, recipeData = {}) {
     try {
-      const response = await fetch(`${this.baseURL}/recipes/${recipeId}/favorite`, {
-        method: 'POST',
-        headers: this.getAuthHeaders(),
-        body: JSON.stringify(recipeData),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to add to favorites');
-      }
-
-      return await response.json();
+      const response = await api.post(`/recipes/${recipeId}/favorite`, recipeData);
+      return response.data;
     } catch (error) {
       console.error('Error adding to favorites:', error);
-      throw error;
+      throw new Error(error.response?.data?.message || 'Failed to add to favorites');
     }
   }
 
   async removeFromFavorites(recipeId) {
     try {
-      const response = await fetch(`${this.baseURL}/recipes/${recipeId}/favorite`, {
-        method: 'DELETE',
-        headers: this.getAuthHeaders(),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to remove from favorites');
-      }
-
-      return await response.json();
+      const response = await api.delete(`/recipes/${recipeId}/favorite`);
+      return response.data;
     } catch (error) {
       console.error('Error removing from favorites:', error);
-      throw error;
+      throw new Error(error.response?.data?.message || 'Failed to remove from favorites');
     }
   }
 
   async toggleFavorite(recipeId, recipeData = {}) {
     try {
-      const response = await fetch(`${this.baseURL}/recipes/${recipeId}/favorite/toggle`, {
-        method: 'POST',
-        headers: this.getAuthHeaders(),
-        body: JSON.stringify(recipeData),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to toggle favorite');
-      }
-
-      return await response.json();
+      const response = await api.post(`/recipes/${recipeId}/favorite/toggle`, recipeData);
+      return response.data;
     } catch (error) {
       console.error('Error toggling favorite:', error);
-      throw error;
+      throw new Error(error.response?.data?.message || 'Failed to toggle favorite');
     }
   }
 
   async checkFavoriteStatus(recipeId) {
     try {
-      const response = await fetch(`${this.baseURL}/recipes/${recipeId}/favorite/status`, {
-        method: 'GET',
-        headers: this.getAuthHeaders(),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to check favorite status');
-      }
-
-      return await response.json();
+      const response = await api.get(`/recipes/${recipeId}/favorite/status`);
+      return response.data;
     } catch (error) {
       console.error('Error checking favorite status:', error);
-      throw error;
+      console.error('Error details:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      });
+      throw new Error(error.response?.data?.message || error.message || 'Failed to check favorite status');
     }
   }
 
   async getUserFavorites() {
     try {
-      const response = await fetch(`${this.baseURL}/favorites`, {
-        method: 'GET',
-        headers: this.getAuthHeaders(),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to get favorites');
-      }
-
-      return await response.json();
+      const response = await api.get('/favorites');
+      return response.data;
     } catch (error) {
       console.error('Error getting favorites:', error);
-      throw error;
+      throw new Error(error.response?.data?.message || 'Failed to get favorites');
     }
   }
 }
 
-export default new FavoriteService(); 
+export default new FavoriteService();

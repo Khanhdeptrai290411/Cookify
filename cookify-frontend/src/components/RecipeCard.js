@@ -11,16 +11,18 @@ const RecipeCard = ({ recipe, onRecipeClick }) => {
   // Kiểm tra trạng thái favorite khi component mount
   useEffect(() => {
     const checkFavoriteStatus = async () => {
-      try {
-        if (!isAuthenticated) {
-          setIsFavorite(false);
-          return;
-        }
+      if (!isAuthenticated) {
+        setIsFavorite(false);
+        return;
+      }
 
+      try {
         const response = await favoriteService.checkFavoriteStatus(recipe.id);
-        setIsFavorite(response.data.is_favorited);
+        console.log('Favorite status response:', response); // Debug log
+        setIsFavorite(response.data?.is_favorited || false);
       } catch (error) {
         console.error('Error checking favorite status:', error);
+        console.error('Full error:', error.response?.data); // More detailed error
         setIsFavorite(false);
       }
     };
